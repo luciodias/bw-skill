@@ -1,9 +1,9 @@
-# Bancos de dados gratuitos no Brightway25
+# Free databases in Brightway25
 
-Versões verificadas em 2026-12 (ambiente de teste): `brightway25 1.1.1`, `bw2data 4.8`,
+Versions verified in 2026-12 (test environment): `brightway25 1.1.1`, `bw2data 4.8`,
 `bw2io 0.9.17`, `bw2calc 4.2.0`, `bw2analyzer 0.11.8`.
 
-## 1. Já vêm no pacote `bw2io` (funcionam offline)
+## 1. Bundled with the `bw2io` package (work offline)
 
 ### `biosphere3`
 
@@ -14,43 +14,44 @@ if "biosphere3" not in bd.databases:
     bi.create_default_biosphere3()
 ```
 
-- ~4.709 flows de biosphere no `bw2io 0.9.17`.
-- Não depende de rede nem de login.
-- Use sempre que precisar de flows elementares (emissões/recursos).
+- ~4,709 biosphere flows in `bw2io 0.9.17`.
+- Requires no network or login.
+- Use whenever you need elementary flows (emissions/resources).
 
-### `Mobility example` (+ método `("IPCC", "simple")`)
+### `Mobility example` (+ method `("IPCC", "simple")`)
 
 ```python
 if "Mobility example" not in bd.databases:
     bi.data.add_example_database()
 ```
 
-- Importa o Excel embutido `bw2io/data/examples/sample_parameterized_database.xlsx`.
-- Cria 9 atividades (unidades, carros, aço, lítio, eletricidade etc.) e o método
-  `("IPCC", "simple")` com **1 CF: CO₂ com fator 1**. Esse flow `"CO2"` é uma atividade
-  `type="emission"` do próprio `Mobility example` (não é um flow de `biosphere3`).
-- Atividades úteis para demo:
-  - `Driving an combustion car` (unidade: `kilometer`, Europa)
-  - `Driving an electric car` (unidade: `kilometer`, Europa)
+- Imports the bundled Excel file `bw2io/data/examples/sample_parameterized_database.xlsx`.
+- Creates 9 activities (units, cars, steel, lithium, electricity, etc.) and the
+  `("IPCC", "simple")` method with **1 CF: CO₂ with factor 1**. That `"CO2"` flow is an
+  activity with `type="emission"` inside `Mobility example` itself (it is not a flow from
+  `biosphere3`).
+- Useful demo activities:
+  - `Driving an combustion car` (unit: `kilometer`, Europe)
+  - `Driving an electric car` (unit: `kilometer`, Europe)
   - `Electricity`, `Steel`, `Combustion car`, `Electric car`, `Electric car battery`
-- Exemplo de resultado: 1 km de `Driving an combustion car` → `0.1549075` kg CO₂-eq.
-- Também cria o grupo de parâmetros `"Mobility exchanges"`.
-- Reexecutar com `overwrite=True` (padrão) apaga e recria o banco; para idempotência
-  proteja com `if "Mobility example" not in bd.databases:`.
+- Example result: 1 km of `Driving an combustion car` → `0.1549075` kg CO₂-eq.
+- Also creates the parameter group `"Mobility exchanges"`.
+- Re-running with `overwrite=True` (the default) deletes and recreates the database; for
+  idempotency, guard it with `if "Mobility example" not in bd.databases:`.
 
-### Métodos LCIA embutidos (`lcia_39_ecoinvent.zip`)
+### Bundled LCIA methods (`lcia_39_ecoinvent.zip`)
 
-`bi.create_default_lcia_methods()` carrega 762 métodos (base ecoinvent 3.9, nomes como
-`("CML v4.8 2016 no LT", ...)`) **sem rede**. Porém, na combinação atual
-`brightway25 1.1.1` + `bw2io 0.9.17` + `bw2data 4.8`, a chamada pode falhar com:
+`bi.create_default_lcia_methods()` loads 762 methods (ecoinvent 3.9 base, names like
+`("CML v4.8 2016 no LT", ...)`) **without network access**. However, with the current
+`brightway25 1.1.1` + `bw2io 0.9.17` + `bw2data 4.8` combination, the call may fail with:
 
 ```text
 ValueError: Can't understand elementary flow identifier ['biosphere3', '<uuid>'] in data line ...
 ```
 
-Causa: no atalho `create_default_lcia_methods`, `obj["input"]` vem do JSON como `list`,
-mas `Method.write` aceita `tuple`. Workaround mínimo (só se precisar dos métodos
-embutidos; é lento porque grava 762 métodos):
+Cause: in the `create_default_lcia_methods` shortcut, `obj["input"]` comes from JSON as a
+`list`, but `Method.write` expects a `tuple`. Minimal workaround (use only if you need the
+bundled methods; it is slow because it writes 762 methods):
 
 ```python
 import bw2io as bi
@@ -69,10 +70,10 @@ finally:
     LCIAImporter._reformat_cfs = _orig
 ```
 
-Para um notebook simples e rápido, prefira o demo offline com `Mobility example` e
+For a simple, fast notebook, prefer the offline demo with `Mobility example` and
 `("IPCC", "simple")`.
 
-### Arquivos de exemplo embutidos
+### Bundled example files
 
 ```python
 from bw2io.data import get_csv_example_filepath, get_xlsx_example_filepath
@@ -81,23 +82,23 @@ csv_path = get_csv_example_filepath()
 xlsx_path = get_xlsx_example_filepath()
 ```
 
-Também existem `bw2io.get_csv_example_filepath()` e `bw2io.get_xlsx_example_filepath()`
-no topo do pacote.
+There are also `bw2io.get_csv_example_filepath()` and `bw2io.get_xlsx_example_filepath()`
+at the top level of the package.
 
-## 2. Projetos públicos para download (sem login, exigem internet)
+## 2. Public projects available for download (no login, require internet)
 
-`bw2io.install_project` baixa arquivos `.tar.gz` de `https://files.brightway.dev/` e
-restaura um projeto Brightway completo. Chaves públicas atuais:
+`bw2io.install_project` downloads `.tar.gz` archives from `https://files.brightway.dev/`
+and restores a complete Brightway project. Current public keys:
 
-| Chave | Conteúdo |
+| Key | Content |
 |---|---|
-| `BAFU-2025-v2` | BAFU 2025 v2 + biosphere (11.747 atividades, 2.678 flows) |
-| `forwast` | Banco FORWAST |
+| `BAFU-2025-v2` | BAFU 2025 v2 + biosphere (11,747 activities, 2,678 flows) |
+| `forwast` | FORWAST database |
 | `USEEIO-1.1` | US EEIO 1.1 |
-| `regionalization-example` | Exemplo regionalizado |
-| `spatiotemporal-example` | Exemplo espaço-temporal |
-| `multifunctional-demo` | Exemplo multifuncional |
-| `ecoinvent-3.8-biosphere` … `ecoinvent-3.12-biosphere` | Apenas flows de biosphere |
+| `regionalization-example` | Regionalized example |
+| `spatiotemporal-example` | Spatiotemporal example |
+| `multifunctional-demo` | Multifunctional example |
+| `ecoinvent-3.8-biosphere` … `ecoinvent-3.12-biosphere` | Biosphere flows only |
 
 ```python
 import bw2data as bd
@@ -108,20 +109,19 @@ bd.projects.set_current(name)
 print(list(bd.databases), list(bd.methods)[:5])
 ```
 
-- O download fica em cache em `Path(bd.projects._base_data_dir) / "bw2io_cache_dir"`.
-- `bi.install_project` retorna o nome do projeto; depois selecione-o com
-  `bd.projects.set_current(nome)`.
-- `bi.get_projects()` lista as chaves disponíveis (busca `projects-config.json`).
-- **ecoinvent completo não é gratuito**: `bi.import_ecoinvent_release(...)` precisa de
-  usuário/senha do ecoinvent. Não inclua credenciais no notebook; leia de variáveis de
-  ambiente apenas se o usuário pedir explicitamente.
+- Downloads are cached at `Path(bd.projects._base_data_dir) / "bw2io_cache_dir"`.
+- `bi.install_project` returns the project name; select it afterward with
+  `bd.projects.set_current(name)`.
+- `bi.get_projects()` lists available keys (fetches `projects-config.json`).
+- **Full ecoinvent is not free**: `bi.import_ecoinvent_release(...)` requires ecoinvent
+  username/password. Never put credentials in the notebook; read them from environment
+  variables only if the user explicitly asks.
 
-## 3. Outros importadores gratuitos de rede (evite em scripts simples/testes)
+## 3. Other free network importers (avoid in simple scripts/tests)
 
-- `bi.useeio20()` — baixa US EEIO 2.0 do LCACOMMONS.
-- `bi.exiobase_monetary(...)` — baixa EXIOBASE do Zenodo.
-- `bi.SimaProCSVImporter` / `CSVImporter` / `ExcelImporter` — para arquivos fornecidos
-  pelo usuário.
+- `bi.useeio20()` — downloads US EEIO 2.0 from LCACOMMONS.
+- `bi.exiobase_monetary(...)` — downloads EXIOBASE from Zenodo.
+- `bi.SimaProCSVImporter` / `CSVImporter` / `ExcelImporter` — for user-provided files.
 
-Para o skill, o padrão é: **offline primeiro** (`biosphere3` + `Mobility example`);
-downloads públicos só se o enunciado pedir e com aviso de que precisa de rede.
+The skill default is: **offline first** (`biosphere3` + `Mobility example`); public
+downloads only when requested, with a note that network access is required.

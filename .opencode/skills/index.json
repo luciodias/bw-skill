@@ -1,0 +1,16 @@
+{
+  "skills": [
+    {
+      "name": "brightway25-marimo",
+      "version": "1",
+      "files": [
+        "SKILL.md",
+        "references/free-databases.md",
+        "references/api-cheatsheet.md",
+        "references/marimo-and-testing.md",
+        "examples/mobility_lca.py",
+        "tests/test_skill.py"
+      ]
+    }
+  ]
+}

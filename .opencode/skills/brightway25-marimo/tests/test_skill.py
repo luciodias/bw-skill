@@ -8,11 +8,11 @@
 # ]
 # ///
 
-"""Testes do skill Brightway25 + Marimo.
+"""Tests for the Brightway25 + Marimo skill.
 
-Execute com:
+Run with:
     uv run tests/test_skill.py
-ou (em ambiente com as dependências):
+or (in an environment with the dependencies):
     pytest tests/test_skill.py
 """
 
@@ -29,11 +29,11 @@ SKILL_DIR = Path(__file__).resolve().parents[1]
 EXAMPLE = SKILL_DIR / "examples" / "mobility_lca.py"
 
 
-def test_pep723_metadata_no_exemplo() -> None:
+def test_example_pep723_metadata() -> None:
     text = EXAMPLE.read_text(encoding="utf-8")
     lines = text.splitlines()
-    assert lines[0] == "# /// script", "PEP 723 deve estar no topo do arquivo"
-    assert "# ///" in lines[1:20], "PEP 723 deve ser fechado com # ///"
+    assert lines[0] == "# /// script", "PEP 723 must be at the top of the file"
+    assert "# ///" in lines[1:20], "PEP 723 must be closed with # ///"
     assert "requires-python" in text
     assert "brightway25" in text
     assert "marimo" in text
@@ -48,7 +48,7 @@ def test_marimo_check() -> None:
     )
 
 
-def test_exemplo_executa_headless(tmp_path: Path) -> None:
+def test_example_runs_headless(tmp_path: Path) -> None:
     output = tmp_path / "mobility_lca.html"
     env = {
         **os.environ,
@@ -75,12 +75,12 @@ def test_exemplo_executa_headless(tmp_path: Path) -> None:
     assert output.stat().st_size > 0
 
     html = output.read_text(encoding="utf-8", errors="ignore")
-    assert "0.1549" in html, "O resultado calculado deve aparecer no HTML exportado"
+    assert "0.1549" in html, "The calculated result must appear in the exported HTML"
     assert "Driving an combustion car" in html
 
 
-def test_brightway_offline_direto(tmp_path: Path) -> None:
-    """Valida a receita mínima sem depender do notebook."""
+def test_offline_brightway_recipe(tmp_path: Path) -> None:
+    """Validate the minimal offline recipe without relying on the notebook."""
     code = """
 import os
 from pathlib import Path
@@ -92,7 +92,7 @@ import bw2data as bd
 import bw2io as bi
 from bw2calc import LCA
 
-bd.projects.set_current("teste")
+bd.projects.set_current("test")
 if "biosphere3" not in bd.databases:
     bi.create_default_biosphere3()
 if "Mobility example" not in bd.databases:

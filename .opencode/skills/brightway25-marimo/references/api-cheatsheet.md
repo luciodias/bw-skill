@@ -1,6 +1,6 @@
-# Brightway25 — cola de API verificada
+# Brightway25 — verified API cheat sheet
 
-Importações padrão (depois de definir `BRIGHTWAY2_DIR`):
+Standard imports (after setting `BRIGHTWAY2_DIR`):
 
 ```python
 import bw2data as bd
@@ -9,17 +9,17 @@ from bw2calc import LCA, MultiLCA
 from bw2analyzer import ContributionAnalysis
 ```
 
-## Projetos e diretório de dados
+## Projects and data directory
 
 ```python
-bd.projects.set_current("meu-projeto")   # cria se não existir
-bd.projects.current                      # nome do projeto ativo
-bd.projects.dir                          # Path da pasta do projeto
-list(bd.projects)                        # projetos existentes
+bd.projects.set_current("my-project")    # creates it if it does not exist
+bd.projects.current                      # active project name
+bd.projects.dir                          # Path to the project folder
+list(bd.projects)                        # existing projects
 ```
 
-`BRIGHTWAY2_DIR` define a pasta base de dados/logs e deve ser exportado **antes** do
-`import bw2data`. Exemplo:
+`BRIGHTWAY2_DIR` sets the base data/logs folder and must be set **before**
+`import bw2data`. Example:
 
 ```python
 import os
@@ -30,24 +30,24 @@ data_dir.mkdir(parents=True, exist_ok=True)
 os.environ["BRIGHTWAY2_DIR"] = str(data_dir)
 ```
 
-## Bancos e atividades
+## Databases and activities
 
 ```python
-list(bd.databases)                       # nomes dos bancos
+list(bd.databases)                       # database names
 db = bd.Database("Mobility example")
-len(db)                                  # número de atividades
-list(db)                                 # todas as atividades (Activity proxies)
-db.get(name="Driving an combustion car") # busca por nome
-db.get(code="...")                        # busca por code
-db.search("car")                         # busca textual (retorna list)
+len(db)                                  # number of activities
+list(db)                                 # all activities (Activity proxies)
+db.get(name="Driving an combustion car") # lookup by name
+db.get(code="...")                       # lookup by code
+db.search("car")                         # text search (returns a list)
 ```
 
-Propriedades de uma atividade:
+Activity properties:
 
 ```python
 act["name"], act["code"], act["unit"], act.get("location")
 act.key                                  # (database, code)
-act.id                                   # int id interno
+act.id                                   # internal int id
 ```
 
 Exchanges:
@@ -60,7 +60,7 @@ for exc in act.biosphere():
     print(exc.input["name"], exc.input["categories"], exc.amount, exc.unit)
 ```
 
-Criar banco/atividade manualmente (exemplo mínimo):
+Create a database/activity manually (minimal example):
 
 ```python
 if "foreground" not in bd.databases:
@@ -68,11 +68,11 @@ if "foreground" not in bd.databases:
     db.register()
 
     act = db.new_activity(
-        code="minha-atividade", name="Minha atividade", unit="unit", type="process"
+        code="my-activity", name="My activity", unit="unit", type="process"
     )
     act.save()
 
-    # Em biosphere3 (bw2io 0.9.17) o flow existe como:
+    # In biosphere3 (bw2io 0.9.17) the flow exists as:
     # name="Carbon dioxide, fossil", categories=("air",)
     co2 = bd.Database("biosphere3").get(
         name="Carbon dioxide, fossil", categories=("air",)
@@ -82,45 +82,46 @@ if "foreground" not in bd.databases:
     exc.save()
 ```
 
-> Ao criar exchanges de technosphere, o `input` é outra atividade; de biosphere, é um flow
-> de `biosphere3`. Prefira consultar o banco real em vez de adivinhar nomes/categorias.
-> No `Mobility example`, o flow `"CO2"` usado pelo método `("IPCC", "simple")` é uma
-> atividade `type="emission"` do próprio banco `Mobility example`, não de `biosphere3`.
+> For technosphere exchanges, `input` is another activity; for biosphere exchanges, it is
+> a flow from `biosphere3`. Always inspect the real database instead of guessing
+> names/categories. In `Mobility example`, the `"CO2"` flow used by the
+> `("IPCC", "simple")` method is an activity with `type="emission"` in the
+> `Mobility example` database itself, not in `biosphere3`.
 
-## Métodos LCIA
+## LCIA methods
 
 ```python
-list(bd.methods)                         # tuplas, ex.: ("IPCC", "simple")
+list(bd.methods)                         # tuples, e.g. ("IPCC", "simple")
 method = ("IPCC", "simple")
-bd.Method(method).load()                 # lista de (flow_id, fator)
-bd.Method(method).metadata               # dict com descrição/unidade etc.
+bd.Method(method).load()                 # list of (flow_id, factor)
+bd.Method(method).metadata               # dict with description/unit etc.
 ```
 
-Métodos por busca:
+Searching methods:
 
 ```python
 climate_methods = [m for m in bd.methods if "climate" in " ".join(m).lower()]
 ```
 
-## Cálculo de LCA
+## LCA calculation
 
 ```python
 from bw2calc import LCA
 
 act = bd.Database("Mobility example").get(name="Driving an combustion car")
 lca = LCA({act: 1.0}, method=("IPCC", "simple"))
-lca.lci()      # inventário (matrizes técnicas/biosféricas, supply_array etc.)
-lca.lcia()     # caracterização
-lca.score      # resultado (float)
+lca.lci()      # inventory (technosphere/biosphere matrices, supply_array, etc.)
+lca.lcia()     # characterization
+lca.score      # result (float)
 ```
 
-- A demanda é `{atividade: quantidade}`; pode ter várias atividades.
-- `lca.supply_array` é o vetor de escala (quanto de cada atividade é requerido).
-- `lca.inventory` é a matriz esparsa de inventário; `lca.characterized_inventory` é a
-  matriz após a caracterização (LCIA).
-- `lca.demand` é o dicionário de demanda; `lca.demand_array` é o vetor.
+- Demand is `{activity: amount}`; multiple activities are allowed.
+- `lca.supply_array` is the scaling vector (how much of each activity is required).
+- `lca.inventory` is the sparse inventory matrix; `lca.characterized_inventory` is the
+  matrix after characterization (LCIA).
+- `lca.demand` is the demand dictionary; `lca.demand_array` is the vector.
 
-MultiLCA (N atividades × N métodos):
+MultiLCA (N activities × N methods):
 
 ```python
 bd.calculation_setups["setup"] = {
@@ -128,26 +129,26 @@ bd.calculation_setups["setup"] = {
     "ia": [("IPCC", "simple")],
 }
 mlca = MultiLCA("setup")
-mlca.results   # lista/array de resultados
+mlca.results   # list/array of results
 mlca.methods
 ```
 
-## Contribuições
+## Contributions
 
 ```python
 from bw2analyzer import ContributionAnalysis
 
 ca = ContributionAnalysis()
 top = ca.annotated_top_processes(lca, limit=5)
-# cada item: (score_contribuicao, supply, Activity)
+# each item: (contribution_score, supply, Activity)
 top_em = ca.annotated_top_emissions(lca, limit=5)
-# cada item: (score_contribuicao, inventory_amount, Activity/flow)
+# each item: (contribution_score, inventory_amount, Activity/flow)
 ```
 
-Também disponíveis: `ca.top_processes(lca.characterized_inventory)`,
+Also available: `ca.top_processes(lca.characterized_inventory)`,
 `ca.top_emissions(lca.characterized_inventory)`, `ca.annotated_top_processes(lca)`.
 
-## Importação e setup gratuitos
+## Free import and setup
 
 ```python
 import bw2io as bi
@@ -158,16 +159,16 @@ if "biosphere3" not in bd.databases:
 if "Mobility example" not in bd.databases:
     bi.data.add_example_database()
 
-# Projeto público (rede):
+# Public project (network):
 if "BAFU 2025 v2" not in bd.projects:
     bi.install_project("BAFU-2025-v2", "BAFU 2025 v2")
 ```
 
-## Pegadinhas
+## Gotchas
 
-- `bd.projects.set_current(...)` deve vir antes de qualquer acesso a bancos/métodos.
-- `bd.databases`/`bd.methods` são mapeamentos especiais; use `list(...)` para inspecionar.
-- Métodos são identificados por **tupla**, não por string.
-- `add_example_database()` por padrão sobrescreve (`overwrite=True`); proteja com `if`.
-- `bw2setup()` pode falhar na criação dos métodos LCIA na stack atual; veja
+- `bd.projects.set_current(...)` must come before any database/method access.
+- `bd.databases`/`bd.methods` are special mappings; use `list(...)` to inspect them.
+- Methods are identified by **tuple**, not by string.
+- `add_example_database()` overwrites by default (`overwrite=True`); protect it with `if`.
+- `bw2setup()` may fail while creating LCIA methods on the current stack; see
   `free-databases.md`.

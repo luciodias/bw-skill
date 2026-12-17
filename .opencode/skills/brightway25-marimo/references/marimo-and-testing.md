@@ -1,6 +1,6 @@
-# Marimo + PEP 723 + testes
+# Marimo + PEP 723 + tests
 
-## Estrutura de um notebook Marimo em arquivo único
+## Single-file Marimo notebook structure
 
 ```python
 # /// script
@@ -38,7 +38,7 @@ def _():
 
 @app.cell
 def _(data_dir):
-    _ = data_dir  # dependência explícita: garante BRIGHTWAY2_DIR definido antes do import
+    _ = data_dir  # explicit dependency: ensures BRIGHTWAY2_DIR is set before the import
     import bw2data as bd
     import bw2io as bi
 
@@ -49,26 +49,25 @@ if __name__ == "__main__":
     app.run()
 ```
 
-Pontos importantes:
+Important points:
 
-- O bloco `# /// script ... # ///` precisa ser o **primeiro conteúdo do arquivo**.
-- Cada célula é uma função `@app.cell` que recebe como parâmetros os nomes de variáveis
-  de outras células e retorna uma tupla com os nomes que deseja expor.
-- Para forçar dependência de uma variável sem usá-la, faça `_ = variavel` dentro da célula
-  (e inclua o nome na assinatura).
-- Nomeie a função como `_()` quando a célula não recebe variáveis.
-- Não coloque código executável no topo do arquivo além de `import marimo`,
-  `__generated_with` e `app = marimo.App(...)`.
-- Células de markdown: `@app.cell(hide_code=True)` com `mo.md("""...""")` e
-  `return`.
-- Widgets reativos: `mo.ui.dropdown`, `mo.ui.number`, `mo.ui.slider`, `mo.ui.text`,
+- The `# /// script ... # ///` block must be the **first content in the file**.
+- Each cell is an `@app.cell` function that takes variable names from other cells as
+  parameters and returns a tuple with the names it wants to expose.
+- To force a dependency on a variable without using it, write `_ = variable` inside the
+  cell (and include the name in the function signature).
+- Name the function `_()` when the cell takes no variables.
+- Do not put executable code at the top of the file besides `import marimo`,
+  `__generated_with`, and `app = marimo.App(...)`.
+- Markdown cells: `@app.cell(hide_code=True)` with `mo.md("""...""")`.
+- Reactive widgets: `mo.ui.dropdown`, `mo.ui.number`, `mo.ui.slider`, `mo.ui.text`,
   `mo.ui.checkbox`, `mo.ui.button`/`mo.ui.run_button`, `mo.ui.table`.
 - Layout: `mo.vstack([...])`, `mo.hstack([...])`, `mo.stat(...)`,
   `mo.ui.tabs({...})`, `mo.accordion({...})`.
-- Guardas: `mo.stop(condicao, mo.md("Mensagem"))` interrompe a célula sem erro.
-- Para tabelas use `pandas.DataFrame` (ou `mo.ui.table(df)` para interativo).
+- Guards: `mo.stop(condition, mo.md("Message"))` stops the cell without raising.
+- For tables use `pandas.DataFrame` (or `mo.ui.table(df)` for an interactive table).
 
-## Widgets com atividades Brightway
+## Widgets with Brightway activities
 
 ```python
 @app.cell
@@ -77,42 +76,43 @@ def _(bd, mo):
     picker = mo.ui.dropdown(
         options={f"{a['name']} ({a.get('unit') or ''})": a for a in candidates},
         value="Driving an combustion car (kilometer)",
-        label="Atividade",
+        label="Activity",
     )
-    amount = mo.ui.number(value=1.0, start=0.0, step=0.1, label="Quantidade")
+    amount = mo.ui.number(value=1.0, start=0.0, step=0.1, label="Amount")
     mo.vstack([picker, amount])
     return amount, picker
 ```
 
-O valor selecionado é `picker.value` (o próprio objeto `Activity`); o número é
+The selected value is `picker.value` (the `Activity` object itself); the number is
 `amount.value`.
 
 ## PEP 723
 
-- `requires-python`: use `">=3.11,<3.13"` para Brightway25 (testado em 3.12).
-- `dependencies`: sempre inclua `brightway25`; `marimo`; `pandas` se usar DataFrames;
-  `plotly` só se for realmente usar gráficos (evite dependências desnecessárias).
-- Fixe `brightway25==1.1.1` ou uma faixa compatível quando precisar reprodutibilidade.
-- Para executar o notebook diretamente como app:
-  `uv run examples/mobility_lca.py` (o bloco `if __name__ == "__main__": app.run()`
-  inicia o servidor).
-- Para abrir no editor com ambiente isolado:
+- `requires-python`: use `">=3.11,<3.13"` for Brightway25 (tested on 3.12).
+- `dependencies`: always include `brightway25` and `marimo`; include `pandas` if using
+  DataFrames; include `plotly` only if you actually use charts (avoid unnecessary
+  dependencies).
+- Pin `brightway25==1.1.1` or a compatible range when reproducibility matters.
+- To run the notebook directly as an app:
+  `uv run examples/mobility_lca.py` (the `if __name__ == "__main__": app.run()` block
+  starts the server).
+- To open it in the editor with an isolated environment:
   `uv run --with marimo marimo edit --sandbox examples/mobility_lca.py`
-  ou simplesmente `marimo edit --sandbox examples/mobility_lca.py` (requer `uv`).
+  or simply `marimo edit --sandbox examples/mobility_lca.py` (requires `uv`).
 
-## Testes recomendados
+## Recommended tests
 
-1. **Sintaxe/estilo Marimo**: `marimo check notebook.py` (sem `--strict` se houver
-   apenas avisos informativos).
-2. **Execução headless**: `marimo export html notebook.py -o /tmp/out.html` em diretório
-   temporário e com `BRIGHTWAY2_DIR` temporário; verifique que o HTML foi gerado e contém
-   o resultado esperado (ex.: `0.1549`).
-3. **Metadados PEP 723**: verifique que o arquivo começa com `# /// script` e contém
-   `brightway25` nas dependências.
-4. **Sem poluir o ambiente**: rode os testes com `BRIGHTWAY2_DIR` apontando para
-   `tmp_path / ".brightway"`; nunca use o diretório padrão do usuário.
-5. **Teste com `pytest` como script PEP 723** (também funciona via `pytest` se o ambiente
-   tiver as dependências):
+1. **Marimo syntax/style**: `marimo check notebook.py` (drop `--strict` if there are only
+   informational warnings).
+2. **Headless execution**: `marimo export html notebook.py -o /tmp/out.html` in a
+   temporary directory with a temporary `BRIGHTWAY2_DIR`; verify that the HTML was
+   generated and contains the expected result (e.g., `0.1549`).
+3. **PEP 723 metadata**: verify that the file starts with `# /// script` and contains
+   `brightway25` in its dependencies.
+4. **Do not pollute the environment**: run tests with `BRIGHTWAY2_DIR` pointing to
+   `tmp_path / ".brightway"`; never use the user's default directory.
+5. **Test with `pytest` as a PEP 723 script** (also works via `pytest` if the environment
+   has the dependencies):
 
 ```python
 # /// script
@@ -124,18 +124,19 @@ O valor selecionado é `picker.value` (o próprio objeto `Activity`); o número 
 #   "pytest>=8",
 # ]
 # ///
+import os
 from pathlib import Path
 import subprocess
 import sys
 
-def test_exemplo_executa(tmp_path):
-    notebook = Path(__file__).parent / "exemplo.py"
+def test_example_runs(tmp_path):
+    notebook = Path(__file__).parent / "example.py"
     out = tmp_path / "out.html"
     subprocess.run(
         [sys.executable, "-m", "marimo", "export", "html", str(notebook), "-o", str(out)],
         check=True,
         cwd=tmp_path,
-        env={**__import__("os").environ, "BRIGHTWAY2_DIR": str(tmp_path / ".brightway")},
+        env={**os.environ, "BRIGHTWAY2_DIR": str(tmp_path / ".brightway")},
     )
     assert out.is_file()
 
@@ -143,11 +144,11 @@ if __name__ == "__main__":
     sys.exit(__import__("pytest").main([__file__, "-v"]))
 ```
 
-Comandos úteis:
+Useful commands:
 
 ```bash
-uv run tests/test_skill.py                 # executa o teste PEP 723 com pytest
-uv run --with pytest pytest tests/         # alternativa se quiser coletar com pytest
+uv run tests/test_skill.py                 # run the PEP 723 test with pytest
+uv run --with pytest pytest tests/         # alternative if you want to collect with pytest
 marimo check examples/mobility_lca.py
 marimo export html examples/mobility_lca.py -o /tmp/mobility.html
 ```

@@ -16,16 +16,16 @@ app = marimo.App(width="medium")
 @app.cell(hide_code=True)
 def _(mo):
     mo.md("""
-    # Brightway25 + Marimo — demo offline com dados embutidos
+    # Brightway25 + Marimo — offline demo with bundled data
 
-    Este notebook usa apenas bancos gratuitos já disponíveis no pacote `bw2io`:
+    This notebook uses only free databases already bundled in the `bw2io` package:
 
-    - `biosphere3` (flows elementares);
-    - `Mobility example` (banco didático de mobilidade);
-    - método `("IPCC", "simple")` (1 CF: CO₂, fator 1).
+    - `biosphere3` (elementary flows);
+    - `Mobility example` (educational mobility database);
+    - `("IPCC", "simple")` method (1 CF: CO₂, factor 1).
 
-    Nada é baixado da internet. O diretório de dados do Brightway fica em
-    `./.brightway` (ou em `BRIGHTWAY2_DIR`, se definido).
+    Nothing is downloaded from the internet. The Brightway data directory lives in
+    `./.brightway` (or in `BRIGHTWAY2_DIR`, if defined).
     """)
 
 
@@ -49,7 +49,7 @@ def _():
 
 @app.cell
 def _(data_dir):
-    _ = data_dir  # garante que BRIGHTWAY2_DIR foi definido antes de importar bw2data
+    _ = data_dir  # ensure BRIGHTWAY2_DIR is defined before importing bw2data
     import bw2data as bd
     import bw2io as bi
 
@@ -72,9 +72,9 @@ def _(bd, bi):
 def _(PROJECT, bd, mo):
     mo.md(
         f"""
-        **Projeto ativo:** `{PROJECT}`  
-        **Bancos disponíveis:** `{", ".join(sorted(bd.databases))}`  
-        **Métodos disponíveis:** `{", ".join(" / ".join(m) for m in bd.methods)}`
+        **Active project:** `{PROJECT}`  
+        **Available databases:** `{", ".join(sorted(bd.databases))}`  
+        **Available methods:** `{", ".join(" / ".join(m) for m in bd.methods)}`
         """
     )
 
@@ -86,9 +86,9 @@ def _(bd, mo):
     activity_picker = mo.ui.dropdown(
         options={f"{act['name']} ({act.get('unit') or ''})": act for act in activities},
         value="Driving an combustion car (kilometer)",
-        label="Atividade",
+        label="Activity",
     )
-    amount_input = mo.ui.number(value=1.0, start=0.0, step=0.1, label="Quantidade")
+    amount_input = mo.ui.number(value=1.0, start=0.0, step=0.1, label="Amount")
     mo.vstack([activity_picker, amount_input])
     return activity_picker, amount_input
 
@@ -117,9 +117,9 @@ def _(activity, amount_input, lca, mo, top_processes):
         share = 100.0 * float(score) / lca.score if lca.score else 0.0
         rows.append(
             {
-                "Processo": proc["name"],
-                "Impacto (kg CO₂-eq)": round(float(score), 6),
-                "Participação (%)": round(share, 1),
+                "Process": proc["name"],
+                "Impact (kg CO₂-eq)": round(float(score), 6),
+                "Share (%)": round(share, 1),
             }
         )
     table = pd.DataFrame(rows)
@@ -127,13 +127,13 @@ def _(activity, amount_input, lca, mo, top_processes):
     mo.vstack(
         [
             mo.md(
-                f"### Resultado para {amount_input.value:g} {activity.get('unit') or 'unidade(s)'} "
-                f"de `{activity['name']}`"
+                f"### Result for {amount_input.value:g} {activity.get('unit') or 'unit(s)'} "
+                f"of `{activity['name']}`"
             ),
             mo.stat(
                 value=f"{lca.score:.4f}",
                 label="Total",
-                caption="kg CO₂-eq · método IPCC simple",
+                caption="kg CO₂-eq · IPCC simple method",
                 bordered=True,
             ),
             mo.ui.table(table, selection=None),
